@@ -45,7 +45,7 @@ function shorten(text: string, max = 220): string {
 function featuredImage(post: any): string | null {
   const media = post._embedded?.['wp:featuredmedia']?.[0];
   const sizes = media?.media_details?.sizes ?? {};
-  return sizes.large?.source_url ?? sizes.medium_large?.source_url ?? media?.source_url ?? null;
+  return sizes.medium_large?.source_url ?? sizes.large?.source_url ?? media?.source_url ?? null;
 }
 
 let cached: Promise<LabNewsItem[]> | undefined;

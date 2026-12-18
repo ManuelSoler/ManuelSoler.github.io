@@ -212,6 +212,7 @@ const path = Astro.url.pathname;
   }
   .menu a {
     color: var(--ink);
+    white-space: nowrap;
     text-decoration: none;
     padding: 6px 0;
     border-bottom: 2px solid transparent;
@@ -226,7 +227,7 @@ const path = Astro.url.pathname;
     cursor: default;
   }
 
-  @media (max-width: 1020px) {
+  @media (max-width: 1120px) {
     .menu__btn {
       display: block;
       cursor: pointer;

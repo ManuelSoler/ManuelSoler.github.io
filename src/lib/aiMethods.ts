@@ -36,7 +36,7 @@ async function getText(url: string): Promise<string> {
 async function loadNews(): Promise<FeedItem[]> {
   try {
     const xml = await getText(NEWS_FEED);
-    return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].slice(0, 4).map(([, item]) => {
+    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => {
       const date = new Date(clean(tag(item, 'pubDate')));
       return {
         title: clean(tag(item, 'title')),
@@ -45,6 +45,8 @@ async function loadNews(): Promise<FeedItem[]> {
         image: item.match(/<enclosure[^>]+url="([^"]+)"/)?.[1] ?? null,
       };
     });
+    // The feed is not guaranteed to be newest-first.
+    return items.sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0)).slice(0, 4);
   } catch (err) {
     console.warn(`[ai-methods] Could not load company news (${(err as Error).message}); showing link only.`);
     return [];

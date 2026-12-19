@@ -1,9 +1,10 @@
-// Videos of the spin-off AI Methods, read from its YouTube channel when the
-// site is built; the list below is used if the channel cannot be read.
+// News and videos of the spin-off AI Methods, read when the site is built.
 //
-// Company news is not read automatically: the website's RSS feed
-// (https://www.aimethods.com/blog-feed.xml) currently lists old posts, all
-// stamped with the same date, so "latest news" cannot be told from it.
+// News: the website's RSS feed is not usable (it lists old posts, all stamped
+// with the same date), so the posts are taken from the site map instead and
+// the real title, date and picture are read from each post's own page.
+// Videos: from the company's YouTube channel.
+// Both fall back quietly (a link, or the list below) if the source is down.
 
 export interface FeedItem {
   title: string;
@@ -33,6 +34,58 @@ async function getText(url: string): Promise<string> {
   const res = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.text();
+}
+
+const SITEMAP = 'https://www.aimethods.com/blog-posts-sitemap.xml';
+
+const meta = (html: string, property: string) =>
+  html.match(new RegExp(`<meta[^>]+property="${property}"[^>]+content="([^"]*)"`))?.[1] ?? '';
+
+// Wix serves pictures at any size asked for in the address; ask for a small one.
+function smallImage(url: string): string | null {
+  if (!url) return null;
+  return url.replace(/\/v1\/fill\/w_(\d+),h_(\d+)/, (_, w, h) => {
+    const width = Math.min(Number(w), 800);
+    return `/v1/fill/w_${width},h_${Math.round((width * Number(h)) / Number(w))}`;
+  });
+}
+
+async function loadNews(): Promise<FeedItem[]> {
+  try {
+    const sitemap = await getText(SITEMAP);
+    // The most recently changed posts are the candidates for "latest news".
+    const candidates = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)]
+      .map(([, entry]) => ({ url: clean(tag(entry, 'loc')), changed: clean(tag(entry, 'lastmod')) }))
+      .filter((p) => p.url.includes('/post/'))
+      .sort((a, b) => b.changed.localeCompare(a.changed))
+      .slice(0, 8);
+
+    const posts = await Promise.all(
+      candidates.map(async ({ url }): Promise<FeedItem | null> => {
+        try {
+          const html = await getText(url);
+          const date = new Date(meta(html, 'article:published_time'));
+          const title = clean(meta(html, 'og:title'));
+          if (!title) return null;
+          return {
+            title,
+            url,
+            date: Number.isNaN(date.getTime()) ? null : date,
+            image: smallImage(meta(html, 'og:image').replace(/&amp;/g, '&')),
+          };
+        } catch {
+          return null;
+        }
+      }),
+    );
+    return posts
+      .filter((p): p is FeedItem => p !== null && p.date !== null)
+      .sort((a, b) => b.date!.getTime() - a.date!.getTime())
+      .slice(0, 4);
+  } catch (err) {
+    console.warn(`[ai-methods] Could not load company news (${(err as Error).message}); showing links only.`);
+    return [];
+  }
 }
 
 // Used only if the YouTube feed cannot be read at build time.
@@ -67,6 +120,8 @@ async function loadVideos(): Promise<FeedItem[]> {
   }
 }
 
+let news: Promise<FeedItem[]> | undefined;
 let videos: Promise<FeedItem[]> | undefined;
 
+export const getCompanyNews = () => (news ??= loadNews());
 export const getCompanyVideos = () => (videos ??= loadVideos());

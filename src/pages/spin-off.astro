@@ -3,13 +3,15 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { bandStyle } from '../lib/band';
 import { site } from '../lib/site';
-import { getCompanyVideos } from '../lib/aiMethods';
+import { getCompanyNews, getCompanyVideos } from '../lib/aiMethods';
 import logo from '../assets/spinoff/logo-white.png';
 
 // The short company presentation shown at the top of the page.
 const FEATURED_VIDEO = 'Qbrx12njmwY';
 
 const linkedIn = 'https://www.linkedin.com/company/ai-methods/';
+const news = await getCompanyNews();
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const videos = (await getCompanyVideos()).filter((v) => !v.url.endsWith(FEATURED_VIDEO)).slice(0, 6);
 
 const pillars = [
@@ -150,9 +152,31 @@ const milestones = [
       </ul>
     </section>
 
+    {
+      news.length > 0 && (
+        <section class="block">
+          <div class="section-head">
+            <h2 id="news">News from AI Methods</h2>
+            <a class="arrow-link" href="https://www.aimethods.com/news">All news</a>
+          </div>
+          <ul class="tiles">
+            {news.map((n) => (
+              <li>
+                <a href={n.url}>
+                  <span class="tiles__img">{n.image && <img src={n.image} alt="" loading="lazy" />}</span>
+                  {n.date && <time datetime={n.date.toISOString()}>{fmt.format(n.date)}</time>}
+                  <span class="tiles__title">{n.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )
+    }
+
     <section class="block follow">
       <div>
-        <h2 id="news">Company news</h2>
+        <h2 id={news.length > 0 ? undefined : 'news'}>Stay up to date</h2>
         <p>Announcements, events and project updates are published on the AI Methods website and on LinkedIn.</p>
       </div>
       <div class="follow__links">

@@ -1,0 +1,399 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { bandStyle } from '../lib/band';
+import { site } from '../lib/site';
+import { getCompanyNews, getCompanyVideos } from '../lib/aiMethods';
+import logo from '../assets/spinoff/logo-white.png';
+
+// The short company presentation shown at the top of the page.
+const FEATURED_VIDEO = 'Qbrx12njmwY';
+
+const linkedIn = 'https://www.linkedin.com/company/ai-methods/';
+const news = await getCompanyNews();
+const videos = (await getCompanyVideos()).filter((v) => !v.url.endsWith(FEATURED_VIDEO)).slice(0, 6);
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+const pillars = [
+  {
+    title: 'Smarter operational decisions',
+    text: 'Atmospheric uncertainty turned into clear, actionable intelligence that improves planning and operational efficiency.',
+  },
+  {
+    title: 'Scalable weather intelligence',
+    text: 'AI-based weather intelligence that can be deployed to different regions, hazards and operational environments, from a single airport to the whole network.',
+  },
+  {
+    title: 'Safer and more resilient aviation',
+    text: 'Data-informed, proactive decision-making that helps reduce disruptions, enhance safety and minimise flight delays.',
+  },
+];
+
+const stories = [
+  {
+    tag: 'ENAIRE Open Innovation',
+    title: 'Improving air traffic management through AI-powered storm prediction',
+    url: 'https://www.aimethods.com/success-stories/enaire-open-innovation',
+  },
+  {
+    tag: 'The case of Swedavia',
+    title: 'Enhancing airport resilience against freezing fog',
+    url: 'https://www.aimethods.com/success-stories/case-swedavia',
+  },
+];
+
+const milestones = [
+  { label: '2024', title: 'ESA BIC Madrid Region', text: 'Joined the business incubation programme of the European Space Agency.' },
+  { label: '2023', title: 'ENAIRE Open Innovation', text: 'Selected in the first edition of ENAIRE’s acceleration programme for start-ups.' },
+  { label: 'Projects', title: 'KAIROS, Contrail Aware, VARIANT and Engage 2', text: 'Partner in European and national R&D projects, several of them together with the Aircraft Operations Lab.' },
+  { label: 'Status', title: 'Certified start-up', text: 'Certified as a start-up by the Spanish Ministry of Industry and Tourism.' },
+];
+---
+
+<Base
+  title="Spin-off: AI Methods"
+  description="AI Methods, the UC3M spin-off co-founded by Manuel Soler: AI-enhanced weather intelligence for aviation operations."
+>
+  <section class="pband spin-band" style={await bandStyle('wing', 'center 40%')}>
+    <div class="wrap">
+      <p class="pband__eyebrow">Know-how transfer · Spin-off</p>
+      <h1 class="spin-band__logo">
+        <Image src={logo} alt="AI Methods" width={520} />
+      </h1>
+      <p class="pband__lead">
+        Towards smart aviation: artificial intelligence that turns atmospheric uncertainty into the right decisions.
+      </p>
+      <div class="spin-band__cta">
+        <a class="btn btn--light" href={site.spinOff}>Visit aimethods.com</a>
+        <a class="btn btn--outline-light" href={linkedIn}>Follow on LinkedIn</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap page">
+    <section class="intro">
+      <div class="video">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${FEATURED_VIDEO}?rel=0`}
+          title="AI Methods presentation video"
+          loading="lazy"
+          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen></iframe>
+      </div>
+      <div>
+        <p class="eyebrow">A university spin-off</p>
+        <p class="lead">
+          AI Methods was born from a research project at Universidad Carlos III de Madrid and is now a spin-off of the
+          university, which holds a stake in the company. I am one of its co-founders.
+        </p>
+        <p>
+          The company provides AI-enhanced weather intelligence for aviation, combining machine learning,
+          meteorological data and air traffic management expertise. Its close relationship with the{' '}
+          <a href={site.labUrl}>{site.labName}</a> gives it a continuous pipeline of research results and of
+          highly trained people.
+        </p>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 id="what">What it does</h2>
+      <ul class="cards">
+        {
+          pillars.map((p) => (
+            <li>
+              <div class="card">
+                <h3>{p.title}</h3>
+                <p>{p.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="stat">
+        <strong>Up to 50%</strong>
+        <span>
+          of en-route air traffic flow management delays in Europe are driven by weather.
+          <em>Source: EUROCONTROL Performance Review Report, as cited by AI Methods.</em>
+        </span>
+      </p>
+    </section>
+
+    <section class="block">
+      <h2 id="stories">Success stories</h2>
+      <ul class="stories">
+        {
+          stories.map((s) => (
+            <li>
+              <a href={s.url}>
+                <span class="stories__tag">{s.tag}</span>
+                <span class="stories__title">{s.title}</span>
+                <span class="arrow-link">Read the story</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="block narrow">
+      <h2 id="milestones">Milestones and programmes</h2>
+      <ul class="rows">
+        {
+          milestones.map((m) => (
+            <li>
+              <span class="rows__label">{m.label}</span>
+              <div>
+                <div class="rows__title">{m.title}</div>
+                <div class="rows__meta">{m.text}</div>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="block">
+      <div class="section-head">
+        <h2 id="news">News from AI Methods</h2>
+        <a class="arrow-link" href="https://www.aimethods.com/news">All news</a>
+      </div>
+      {
+        news.length > 0 ? (
+          <ul class="tiles">
+            {news.map((n) => (
+              <li>
+                <a href={n.url}>
+                  <span class="tiles__img">{n.image && <img src={n.image} alt="" loading="lazy" />}</span>
+                  {n.date && <time datetime={n.date.toISOString()}>{fmt.format(n.date)}</time>}
+                  <span class="tiles__title">{n.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="muted">
+            The latest company news is on the <a href="https://www.aimethods.com/news">AI Methods website</a> and on{' '}
+            <a href={linkedIn}>LinkedIn</a>.
+          </p>
+        )
+      }
+    </section>
+
+    <section class="block">
+      <div class="section-head">
+        <h2 id="videos">More videos</h2>
+        <a class="arrow-link" href="https://www.youtube.com/@AI-METHODS">YouTube channel</a>
+      </div>
+      <ul class="tiles tiles--video">
+        {
+          videos.map((v) => (
+            <li>
+              <a href={v.url}>
+                <span class="tiles__img">{v.image && <img src={v.image} alt="" loading="lazy" />}</span>
+                <span class="tiles__title">{v.title}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .spin-band__logo {
+    max-width: min(520px, 80%);
+  }
+  .spin-band__logo img {
+    width: 100%;
+  }
+  .spin-band__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 30px;
+  }
+
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 64px);
+    align-items: center;
+    margin-bottom: clamp(44px, 6vw, 72px);
+  }
+  .video {
+    aspect-ratio: 16 / 9;
+    background: var(--night);
+    border-top: 3px solid var(--blue);
+    box-shadow: 0 18px 40px rgba(11, 12, 42, 0.18);
+  }
+  .video iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .lead {
+    font-size: clamp(1.2rem, 2vw, 1.45rem);
+    line-height: 1.4;
+    color: var(--head);
+  }
+
+  .block > h2,
+  .section-head h2 {
+    margin-bottom: 20px;
+  }
+  .section-head {
+    margin-bottom: 0;
+    align-items: baseline;
+  }
+  .section-head h2 {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+  }
+  .narrow {
+    max-width: 900px;
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 16px 32px;
+    flex-wrap: wrap;
+    margin: 28px 0 0;
+    padding: 24px 28px;
+    background: var(--gold-3);
+    border-left: 3px solid var(--gold);
+  }
+  .stat strong {
+    font-family: var(--title);
+    font-weight: 400;
+    font-size: clamp(2.2rem, 4.4vw, 3.2rem);
+    line-height: 1;
+    color: var(--blue);
+    white-space: nowrap;
+  }
+  .stat span {
+    flex: 1;
+    min-width: 240px;
+    font-size: 1.1rem;
+    color: var(--head);
+  }
+  .stat em {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .stories {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+  .stories a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 26px 28px;
+    background: var(--night);
+    color: #fff;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .stories a:hover {
+    background: var(--navy);
+  }
+  .stories__tag {
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-2);
+    margin-bottom: 10px;
+  }
+  .stories__title {
+    font-family: var(--title);
+    font-size: 1.45rem;
+    line-height: 1.25;
+    margin-bottom: 22px;
+  }
+  .stories .arrow-link {
+    margin-top: auto;
+    color: #fff;
+  }
+
+  .tiles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 28px 24px;
+  }
+  .tiles--video {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .tiles a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  .tiles__img {
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--blue-3);
+    border-top: 3px solid var(--blue);
+    margin-bottom: 14px;
+  }
+  .tiles__img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+  .tiles a:hover img {
+    transform: scale(1.04);
+  }
+  .tiles time {
+    display: block;
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+    margin-bottom: 6px;
+  }
+  .tiles__title {
+    display: block;
+    font-family: var(--title);
+    font-size: 1.1rem;
+    line-height: 1.3;
+    color: var(--head);
+  }
+  .tiles a:hover .tiles__title {
+    color: var(--blue);
+  }
+  .muted {
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .intro,
+    .stories {
+      grid-template-columns: 1fr;
+    }
+    .tiles,
+    .tiles--video {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .tiles,
+    .tiles--video {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

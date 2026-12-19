@@ -49,8 +49,7 @@ const redirects = {
   '/bloques-de-la-pagina-principal/cc-licence': '/book/',
   '/bloques-de-la-pagina-principal/collaborate': '/book/',
 
-  '/open-source-libraries': '/software/#open-source-libraries',
-  '/spin-off': '/software/#spin-off',
+  '/open-source-libraries': '/software/',
 
   '/video-gallery': '/outreach/#videos',
   '/comic-strip-un-problema-de-altos-vuelos': '/outreach/#reads',

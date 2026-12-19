@@ -9,10 +9,17 @@ export const site = {
   orcid: 'https://orcid.org/0000-0002-4664-1693',
   scopus: 'https://www.scopus.com/authid/detail.uri?authorId=36161339100',
   phdProgramme: 'https://uc3m-phd-aerospace.es/',
-  spinOff: 'https://www.ai-methods.com/',
+  spinOff: 'https://www.aimethods.com/',
 };
 
-export const nav: { label: string; href: string }[] = [
+export interface NavItem {
+  label: string;
+  href: string;
+  /** Pages shown in a drop-down under this entry. */
+  children?: { label: string; href: string }[];
+}
+
+export const nav: NavItem[] = [
   { label: 'Research', href: '/research/' },
   { label: 'Projects', href: '/projects/' },
   { label: 'Publications', href: '/publications/' },
@@ -20,6 +27,13 @@ export const nav: { label: string; href: string }[] = [
   { label: 'Books', href: '/book/' },
   { label: 'Teaching', href: '/teaching/' },
   { label: 'Outreach', href: '/outreach/' },
-  { label: 'Software', href: '/software/' },
+  {
+    label: 'Know-How Transfer',
+    href: '/software/',
+    children: [
+      { label: 'Software', href: '/software/' },
+      { label: 'Spin-Off', href: '/spin-off/' },
+    ],
+  },
   { label: 'CV', href: '/cv/' },
 ];

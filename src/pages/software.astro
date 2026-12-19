@@ -1,110 +1,182 @@
 ---
+import { Image } from 'astro:assets';
 import { bandStyle } from '../lib/band';
 import Base from '../layouts/Base.astro';
-import { site } from '../lib/site';
+import contrai from '../assets/software/contrai.jpg';
+import roost from '../assets/software/roost.png';
+import roc from '../assets/software/roc.jpg';
+import climaccf from '../assets/software/climaccf.png';
 
 const libraries = [
   {
+    id: 'contrai',
     name: 'ContrAI',
     tag: 'Contrail detection',
+    image: contrai,
+    alt: 'Satellite ash-RGB image with detected contrails overlaid as white segments',
+    caption: 'Contrails detected by ContrAI, overlaid on a geostationary satellite image.',
     text: 'A framework for contrail detection with the neural network models evaluated in our research: access satellite data, run inference on new imagery and export georeferenced outputs for visualisation and cross-validation. Under active development.',
-    url: 'https://aircraftoperationslab.com/2026/01/16/contrai/',
+    repo: 'https://github.com/Aircraft-Operations-Lab/ContrAI',
+    licence: 'Apache-2.0',
   },
   {
+    id: 'roost',
     name: 'ROOST',
     tag: 'Flight planning · structured airspace',
-    text: 'Robust flight planning within the currently structured airspace. It integrates horizontal and vertical decision-making, covers climb, cruise and descent, runs fast thanks to GPU parallelisation and accounts for uncertainty in meteorological variables, initial flight time and initial mass.',
-    url: 'https://aircraftoperationslab.com/roost/',
+    image: roost,
+    alt: 'Map of Europe with a bundle of optimised routes between two waypoints over the airway network',
+    caption: 'Routes computed by ROOST over the structured airspace graph.',
+    text: 'Robust Optimization of Structured Trajectories. Flight planning within the currently structured airspace: it integrates horizontal and vertical decision-making, covers climb, cruise and descent, runs fast thanks to GPU parallelisation and accounts for uncertainty in meteorological variables, initial flight time and initial mass.',
+    repo: 'https://github.com/Aircraft-Operations-Lab/roost',
+    licence: 'LGPL-3.0',
   },
   {
+    id: 'roc',
     name: 'ROC',
     tag: 'Flight planning · free-route airspace',
-    text: 'A Python library for robust flight planning under the free-routing airspace concept. It integrates horizontal and vertical decision-making, incorporates meteorological uncertainty and accepts a wide range of planning objectives.',
-    url: 'https://aircraftoperationslab.com/roc/',
+    image: roc,
+    alt: 'Diagram of the inputs, optimal control formulation and outputs of the ROC library',
+    caption: 'Inputs, formulation and outputs of ROC: lateral path and Pareto frontiers between cost and climate impact.',
+    text: 'Robust Optimal Control for flight planning under the free-routing airspace concept. It integrates horizontal and vertical decision-making, incorporates meteorological uncertainty and accepts a wide range of planning objectives.',
+    repo: 'https://github.com/Aircraft-Operations-Lab/roc',
+    licence: 'LGPL-3.0',
   },
   {
+    id: 'climaccf',
     name: 'CLIMaCCF',
     tag: 'Climate impact · with DLR',
+    image: climaccf,
+    alt: 'Map of Europe coloured by the merged algorithmic climate change function on 1 June 2018',
+    caption: 'Merged algorithmic climate change function over Europe, computed with CLIMaCCF.',
     text: 'An easy-to-use tool that calculates the spatially and temporally resolved climate impact of aviation emissions with algorithmic climate change functions (aCCFs) for water vapour, NOₓ-induced ozone and methane, and contrail cirrus, individually or merged.',
-    url: 'https://aircraftoperationslab.com/climaccf/',
+    repo: 'https://github.com/dlr-pa/climaccf',
+    licence: 'LGPL-3.0',
   },
 ];
 ---
 
 <Base
-  title="Software and transfer"
-  description="Open-source libraries and the spin-off AI Methods, from the research of Manuel Soler and the Aircraft Operations Lab."
+  title="Software"
+  description="Open-source libraries for contrail detection, robust flight planning and aviation climate impact, co-developed by Manuel Soler."
 >
   <section class="pband" style={await bandStyle('sky', 'center 60%')}>
     <div class="wrap">
-      <p class="pband__eyebrow">Software &amp; transfer</p>
+      <p class="pband__eyebrow">Know-how transfer · Software</p>
       <h1>From papers to tools</h1>
       <p class="pband__lead">
-        Research results released as open-source software, so that they are findable, accessible, interoperable and
-        reusable, and transferred to industry through a spin-off company.
+        Research results released as open-source software on GitHub, so that they are findable, accessible,
+        interoperable and reusable.
       </p>
     </div>
   </section>
 
   <div class="wrap page">
-    <section class="block">
-      <h2 id="open-source-libraries">Open-source libraries</h2>
-      <p class="block__intro">Developed with the team of the <a href={site.labUrl}>{site.labName}</a>.</p>
-      <ul class="cards">
-        {
-          libraries.map((l) => (
-            <li>
-              <div class="card">
-                <h3>
-                  <a href={l.url}>{l.name}</a>
-                </h3>
-                <p>{l.text}</p>
-                <span class="card__meta">{l.tag}</span>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+    <ul class="libs">
+      {
+        libraries.map((l) => (
+          <li id={l.id}>
+            <figure class="libs__fig">
+              <a href={l.repo} tabindex="-1" aria-hidden="true">
+                <Image src={l.image} alt={l.alt} width={900} />
+              </a>
+              <figcaption>{l.caption}</figcaption>
+            </figure>
+            <div class="libs__body">
+              <p class="libs__tag">{l.tag}</p>
+              <h2>{l.name}</h2>
+              <p>{l.text}</p>
+              <p class="libs__meta">Licence: {l.licence}</p>
+              <a class="btn" href={l.repo}>
+                View on GitHub
+              </a>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
 
-    <section class="block spin">
-      <div>
-        <p class="eyebrow">Spin-off</p>
-        <h2 id="spin-off">AI Methods</h2>
-        <p>
-          AI Methods is a start-up born from a research project at UC3M, which I co-founded. It uses artificial
-          intelligence to help organisations, companies and aviation professionals improve their decision-making by
-          accessing the best possible weather information.
-        </p>
-        <p>
-          The company was selected for the first edition of the ENAIRE start-up accelerator (2023) and for the ESA BIC
-          incubator programme (2024).
-        </p>
-        <div class="spin__links">
-          <a class="btn" href={site.spinOff}>Visit AI Methods</a>
-          <a class="btn btn--ghost" href="https://www.youtube.com/watch?v=lA6EsjR3dVk">Watch the video</a>
-        </div>
-      </div>
-    </section>
+    <p class="more">
+      Research also reaches industry through the spin-off company <a href="/spin-off/">AI Methods</a>.
+    </p>
   </div>
 </Base>
 
 <style>
-  .spin {
-    padding: clamp(28px, 4vw, 48px);
-    background: var(--blue-3);
+  .libs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
   }
-  .spin h2 {
-    font-size: clamp(1.8rem, 3.4vw, 2.4rem);
+  .libs > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 72px);
+    align-items: center;
+    padding: clamp(36px, 5vw, 64px) 0;
+    border-bottom: 1px solid var(--line);
+    scroll-margin-top: 90px;
+  }
+  .libs > li:first-child {
+    padding-top: 0;
+  }
+  /* Alternate the side of the figure from one library to the next. */
+  .libs > li:nth-child(even) .libs__fig {
+    order: 2;
+  }
+  .libs__fig {
+    margin: 0;
+  }
+  .libs__fig a {
+    display: block;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--blue);
+    overflow: hidden;
+  }
+  .libs__fig img {
+    width: 100%;
+    max-height: 420px;
+    object-fit: contain;
+    transition: transform 0.3s;
+  }
+  .libs__fig a:hover img {
+    transform: scale(1.02);
+  }
+  .libs__fig figcaption {
+    margin-top: 10px;
+    padding-left: 14px;
+    border-left: 2px solid var(--gold);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .libs__tag {
+    margin: 0 0 8px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold-ink);
+  }
+  .libs h2 {
+    font-size: clamp(1.9rem, 3.6vw, 2.6rem);
     margin-bottom: 16px;
   }
-  .spin p {
-    max-width: 68ch;
+  .libs__meta {
+    color: var(--muted);
+    font-size: 0.94rem;
+    margin-bottom: 22px;
   }
-  .spin__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 22px;
+  .more {
+    margin: 40px 0 0;
+    color: var(--muted);
+  }
+  @media (max-width: 860px) {
+    .libs > li {
+      grid-template-columns: 1fr;
+    }
+    .libs > li:nth-child(even) .libs__fig {
+      order: 0;
+    }
   }
 </style>

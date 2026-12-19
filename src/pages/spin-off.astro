@@ -11,7 +11,7 @@ const FEATURED_VIDEO = 'Qbrx12njmwY';
 
 const linkedIn = 'https://www.linkedin.com/company/ai-methods/';
 const news = await getCompanyNews();
-const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' });
 const videos = (await getCompanyVideos()).filter((v) => !v.url.endsWith(FEATURED_VIDEO)).slice(0, 6);
 
 const pillars = [

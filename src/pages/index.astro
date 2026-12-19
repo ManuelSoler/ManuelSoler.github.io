@@ -12,7 +12,7 @@ const heroSmall = await getImage({ src: heroSrc, width: 900, format: 'webp', qua
 
 const news = await getLabNews();
 const latest = news.slice(0, 4);
-const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' });
 ---
 
 <Base>

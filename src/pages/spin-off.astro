@@ -3,16 +3,14 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import { bandStyle } from '../lib/band';
 import { site } from '../lib/site';
-import { getCompanyNews, getCompanyVideos } from '../lib/aiMethods';
+import { getCompanyVideos } from '../lib/aiMethods';
 import logo from '../assets/spinoff/logo-white.png';
 
 // The short company presentation shown at the top of the page.
 const FEATURED_VIDEO = 'Qbrx12njmwY';
 
 const linkedIn = 'https://www.linkedin.com/company/ai-methods/';
-const news = await getCompanyNews();
 const videos = (await getCompanyVideos()).filter((v) => !v.url.endsWith(FEATURED_VIDEO)).slice(0, 6);
-const fmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const pillars = [
   {
@@ -152,31 +150,15 @@ const milestones = [
       </ul>
     </section>
 
-    <section class="block">
-      <div class="section-head">
-        <h2 id="news">News from AI Methods</h2>
-        <a class="arrow-link" href="https://www.aimethods.com/news">All news</a>
+    <section class="block follow">
+      <div>
+        <h2 id="news">Company news</h2>
+        <p>Announcements, events and project updates are published on the AI Methods website and on LinkedIn.</p>
       </div>
-      {
-        news.length > 0 ? (
-          <ul class="tiles">
-            {news.map((n) => (
-              <li>
-                <a href={n.url}>
-                  <span class="tiles__img">{n.image && <img src={n.image} alt="" loading="lazy" />}</span>
-                  {n.date && <time datetime={n.date.toISOString()}>{fmt.format(n.date)}</time>}
-                  <span class="tiles__title">{n.title}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="muted">
-            The latest company news is on the <a href="https://www.aimethods.com/news">AI Methods website</a> and on{' '}
-            <a href={linkedIn}>LinkedIn</a>.
-          </p>
-        )
-      }
+      <div class="follow__links">
+        <a class="btn" href="https://www.aimethods.com/news">News at aimethods.com</a>
+        <a class="btn btn--ghost" href={linkedIn}>Follow on LinkedIn</a>
+      </div>
     </section>
 
     <section class="block">
@@ -376,8 +358,26 @@ const milestones = [
   .tiles a:hover .tiles__title {
     color: var(--blue);
   }
-  .muted {
-    color: var(--muted);
+  .follow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 40px;
+    flex-wrap: wrap;
+    padding: 28px 32px;
+    background: var(--blue-3);
+  }
+  .follow h2 {
+    margin-bottom: 8px;
+  }
+  .follow p {
+    margin: 0;
+    max-width: 52ch;
+  }
+  .follow__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 
   @media (max-width: 900px) {

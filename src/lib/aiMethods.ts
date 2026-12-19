@@ -1,6 +1,9 @@
-// News and videos of the spin-off AI Methods, read when the site is built:
-// news from the company website's RSS feed, videos from its YouTube channel.
-// Both fall back quietly (a link, or the list below) if the source is down.
+// Videos of the spin-off AI Methods, read from its YouTube channel when the
+// site is built; the list below is used if the channel cannot be read.
+//
+// Company news is not read automatically: the website's RSS feed
+// (https://www.aimethods.com/blog-feed.xml) currently lists old posts, all
+// stamped with the same date, so "latest news" cannot be told from it.
 
 export interface FeedItem {
   title: string;
@@ -9,7 +12,6 @@ export interface FeedItem {
   image: string | null;
 }
 
-const NEWS_FEED = 'https://www.aimethods.com/blog-feed.xml';
 const YOUTUBE_FEED = 'https://www.youtube.com/feeds/videos.xml?channel_id=UCsM5Ed6AFOrTaq6_HW7H5Qw';
 
 const clean = (s: string) =>
@@ -31,30 +33,6 @@ async function getText(url: string): Promise<string> {
   const res = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { 'User-Agent': 'Mozilla/5.0' } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.text();
-}
-
-async function loadNews(): Promise<FeedItem[]> {
-  try {
-    const xml = await getText(NEWS_FEED);
-    const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, item]) => {
-      const date = new Date(clean(tag(item, 'pubDate')));
-      return {
-        title: clean(tag(item, 'title')),
-        url: clean(tag(item, 'link')),
-        date: Number.isNaN(date.getTime()) ? null : date,
-        image: item.match(/<enclosure[^>]+url="([^"]+)"/)?.[1] ?? null,
-      };
-    });
-    console.info(
-      `[ai-methods] feed: ${items.length} items\n` +
-        items.map((i) => `  ${i.date?.toISOString().slice(0, 10) ?? '????-??-??'}  ${i.title}  ${i.url}`).join('\n'),
-    );
-    // The feed is not guaranteed to be newest-first.
-    return items.sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0)).slice(0, 4);
-  } catch (err) {
-    console.warn(`[ai-methods] Could not load company news (${(err as Error).message}); showing link only.`);
-    return [];
-  }
 }
 
 // Used only if the YouTube feed cannot be read at build time.
@@ -89,8 +67,6 @@ async function loadVideos(): Promise<FeedItem[]> {
   }
 }
 
-let news: Promise<FeedItem[]> | undefined;
 let videos: Promise<FeedItem[]> | undefined;
 
-export const getCompanyNews = () => (news ??= loadNews());
 export const getCompanyVideos = () => (videos ??= loadVideos());

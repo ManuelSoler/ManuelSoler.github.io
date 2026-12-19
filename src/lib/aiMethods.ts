@@ -45,6 +45,10 @@ async function loadNews(): Promise<FeedItem[]> {
         image: item.match(/<enclosure[^>]+url="([^"]+)"/)?.[1] ?? null,
       };
     });
+    console.info(
+      `[ai-methods] feed: ${items.length} items\n` +
+        items.map((i) => `  ${i.date?.toISOString().slice(0, 10) ?? '????-??-??'}  ${i.title}  ${i.url}`).join('\n'),
+    );
     // The feed is not guaranteed to be newest-first.
     return items.sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0)).slice(0, 4);
   } catch (err) {
